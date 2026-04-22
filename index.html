@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitStore 💪 — Productos</title>
+  <link rel="stylesheet" href="fitstore.css">
+</head>
+<body>
+
+  <header>
+    <h1>FitStore 💪</h1>
+    <p>Los mejores suplementos de proteína</p>
+  </header>
+
+  <nav>
+    <a href="inicio.html">Inicio</a>
+    <a href="index.html" class="active">Productos</a>
+    <a href="contacto.html">Contacto</a>
+    <a href="#" class="nav-cart" onclick="openCart(); return false;" title="Carrito">
+      🛒 <span class="cart-badge" id="cartBadge">0</span>
+    </a>
+    <div class="nav-auth" id="navAuth"></div>
+  </nav>
+
+  <div class="contenido">
+    <h2>Nuestros Productos</h2>
+    <p class="section-subtitle">Suplementos premium para tu rendimiento</p>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterProducts('all', this)">Todos</button>
+      <button class="filter-btn" onclick="filterProducts('proteina', this)">🥛 Proteínas</button>
+      <button class="filter-btn" onclick="filterProducts('creatina', this)">⚡ Creatinas</button>
+      <button class="filter-btn" onclick="filterProducts('gainer', this)">💪 Gainers</button>
+      <button class="filter-btn" onclick="filterProducts('preworkout', this)">🔥 Pre-Workout</button>
+    </div>
+
+    <div class="product-grid-wrap" id="productsGrid"></div>
+  </div>
+
+  <section class="admin-section" id="adminSection">
+    <div class="admin-card">
+      <h3>⚙️ Panel de Administración</h3>
+      <div style="margin-bottom:30px;">
+        <h4 style="margin-bottom:14px;font-weight:700;">Agregar Producto</h4>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+          <div class="form-group" style="margin:0;flex:1;min-width:160px;">
+            <label>Nombre</label>
+            <input type="text" id="adm-name" placeholder="Nombre">
+          </div>
+          <div class="form-group" style="margin:0;flex:1;min-width:120px;">
+            <label>Categoría</label>
+            <select id="adm-cat">
+              <option value="proteina">Proteína</option>
+              <option value="creatina">Creatina</option>
+              <option value="gainer">Gainer</option>
+              <option value="preworkout">Pre-Workout</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;width:110px;">
+            <label>Precio ($)</label>
+            <input type="number" id="adm-price" placeholder="0.00" step="0.01">
+          </div>
+          <div class="form-group" style="margin:0;flex:2;min-width:200px;">
+            <label>Descripción</label>
+            <input type="text" id="adm-desc" placeholder="Descripción breve">
+          </div>
+          <button class="btn-primary" onclick="adminAddProduct()">+ Agregar</button>
+        </div>
+      </div>
+
+      <h4 style="margin-bottom:14px;font-weight:700;">Productos registrados</h4>
+      <div class="table-wrap">
+        <table id="adminProductTable">
+          <thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Acción</th></tr></thead>
+          <tbody id="adminProductBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header"><h3>🛒 Carrito</h3><button class="cart-close" onclick="closeCart()">✕</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="cart-total"><span class="label">Total:</span><span class="amount" id="cartTotal">$0.00</span></div>
+      <button class="btn-checkout" onclick="Orders.place()">Realizar Pedido ✓</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <div class="modal-header"><h2>FitStore 💪</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login" onclick="switchTab('login')">Entrar</button>
+        <button class="modal-tab" data-tab="register" onclick="switchTab('register')">Registrarse</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-content" id="tab-register">
+  <form id="registerForm">
+    <div class="form-group">
+      <label>Nombre completo</label>
+      <input type="text" id="regName" placeholder="Tu nombre" required>
+    </div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="regEmail" placeholder="tu@correo.com" required>
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="regPass" placeholder="••••••••" required minlength="6">
+    </div>
+    <div class="form-group">
+      <label>Confirmar contraseña</label>
+      <input type="password" id="regPass2" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn-primary" style="width:100%;padding:12px;">Crear Cuenta</button>
+    <div class="form-msg" id="registerMsg" style="margin-top:10px;"></div>
+  </form>
+</div>
+
+        <div class="tab-content active" id="tab-login">
+          <form id="loginForm">
+            <input type="email" id="loginEmail" placeholder="Correo" required><br>
+            <input type="password" id="loginPass" placeholder="Contraseña" required><br>
+            <button type="submit" class="btn-primary">Entrar</button>
+            <div id="loginMsg"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+  <script>
+    // 1. CARGA DINÁMICA DESDE BD (Server-Side Filter)
+    async function fetchAndRender(cat = 'all') {
+        const container = document.getElementById('productsGrid');
+        container.innerHTML = '<p>Cargando productos...</p>';
+        
+        // Llamada a la API pasando la categoría
+        const res = await fetch(`backend/api.php?action=listar&cat=${cat}`);
+        const productos = await res.json();
+        
+        renderProducts(productos);
+        if(Auth.isAdmin()) renderAdminProducts(productos);
+    }
+
+    // 2. RENDERIZADO
+    function renderProducts(list) {
+        const container = document.getElementById('productsGrid');
+        if (!list || list.length === 0) {
+            container.innerHTML = '<p style="text-align:center;">No hay productos disponibles.</p>';
+            return;
+        }
+
+        // Guardamos en la variable global para que Cart.add() encuentre el producto
+        window.appProducts = list.map(p => ({
+            id: p.id,
+            name: p.titulo || p.name,
+            price: parseFloat(p.precio || p.price || 0),
+            imagen: p.imagen || ''
+        }));
+        
+        const badges = { proteina: '🥛 Proteína', creatina: '⚡ Creatina', gainer: '💪 Gainer', preworkout: '🔥 Pre-Workout' };
+        
+        container.innerHTML = list.map(p => `
+        <div class="producto">
+          <span class="producto-badge">${badges[p.category] || p.category}</span>
+          <img class="producto-img" 
+          src="${p.imagen || 'https://via.placeholder.com/150'}" 
+          alt="${p.name}" 
+          onerror="this.src='https://via.placeholder.com/150'">   
+          <div class="producto-body">
+            <h3>${p.titulo}</h3>
+            <p>${p.descripcion}</p>
+            <span class="precio">$${p.precio}</span>
+            <button onclick="Cart.add(${p.id}); renderCart(); openCart();">🛒 Agregar</button>
+          </div>
+        </div>
+`).join('');
+    }
+
+    // 3. FILTRADO (Llama al servidor)
+    async function filterProducts(cat, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        await fetchAndRender(cat);
+    }
+
+    // 4. ADMIN
+    async function adminAddProduct() {
+        const product = {
+            name: document.getElementById('adm-name').value,
+            category: document.getElementById('adm-cat').value,
+            price: parseFloat(document.getElementById('adm-price').value),
+            descripcion: document.getElementById('adm-desc').value
+        };
+        await Products.add(product);
+        toast('✅ Agregado', 'success');
+        fetchAndRender('all'); // Recargar vista completa
+    }
+
+    async function adminDelete(id) {
+        await Products.delete(id);
+        fetchAndRender('all');
+    }
+
+    function renderAdminProducts(list) {
+        document.getElementById('adminProductBody').innerHTML = list.map(p => `
+            <tr>
+                <td>${p.id}</td><td>${p.name}</td><td>${p.category}</td><td>$${p.price}</td>
+                <td><button onclick="adminDelete(${p.id})">X</button></td>
+            </tr>
+        `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchAndRender('all');
+        updateNavAuth();
+        updateCartBadge();
+
+        // Dentro de tu evento 'DOMContentLoaded' en index.html
+        document.getElementById('registerForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+    
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const pass = document.getElementById('regPass').value;
+        const pass2 = document.getElementById('regPass2').value;
+        const msg = document.getElementById('registerMsg');
+
+        if (pass !== pass2) {
+          msg.textContent = 'Las contraseñas no coinciden.';
+          msg.style.color = 'red';
+          return;
+        }
+
+        const result = await Auth.register(name, email, pass);
+    
+        if (result.ok) {
+          msg.textContent = '¡Cuenta creada! Redirigiendo...';
+          msg.style.color = 'green';
+          setTimeout(() => location.reload(), 1500);
+        } else {
+          msg.textContent = result.msg;
+          msg.style.color = 'red';
+        }
+      });
+    });
+
+    // Abrir y cerrar el carrito
+function openCart() {
+    document.getElementById('cartSidebar').classList.add('open');
+    document.getElementById('cartOverlay').classList.add('open');
+    renderCart(); // Al abrir, dibujamos el contenido
+}
+
+function closeCart() {
+    document.getElementById('cartSidebar').classList.remove('open');
+    document.getElementById('cartOverlay').classList.remove('open');
+}
+
+// Dibujar el contenido del carrito
+function renderCart() {
+    const container = document.getElementById('cartItems');
+    const items = Cart.get();
+    const totalEl = document.getElementById('cartTotal');
+
+    if (items.length === 0) {
+        container.innerHTML = '<p style="text-align:center; padding:20px;">Tu carrito está vacío.</p>';
+        totalEl.textContent = '$0.00';
+        return;
+    }
+
+    container.innerHTML = items.map(item => `
+        <div class="cart-item" style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #eee;">
+            <div>
+                <strong>${item.name}</strong><br>
+                <small>$${item.price} x ${item.qty}</small>
+            </div>
+            <div>
+                <button onclick="Cart.updateQty(${item.id}, 1)">+</button>
+                <button onclick="Cart.updateQty(${item.id}, -1)">-</button>
+                <button onclick="Cart.remove(${item.id})" style="color:red;">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+
+    totalEl.textContent = '$' + Cart.total();
+}
+  </script>
+</body>
+</html>

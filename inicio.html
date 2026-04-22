@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitStore 💪 — Inicio</title>
+  <link rel="stylesheet" href="fitstore.css" />
+</head>
+<body>
+
+  <header>
+    <h1>FitStore 💪</h1>
+    <p>Los mejores suplementos de proteína</p>
+  </header>
+
+  <nav>
+    <a href="inicio.html" class="active">Inicio</a>
+    <a href="index.html">Productos</a>
+    <a href="contacto.html">Contacto</a>
+    <a href="index.html" class="nav-cart" title="Carrito">
+      🛒 <span class="cart-badge" id="cartBadge">0</span>
+    </a>
+    <div class="nav-auth" id="navAuth"><button onclick="showModal('auth')" style="background:var(--primary);color:white;border:none;padding:7px 16px;border-radius:8px;cursor:pointer;font-weight:600;">Entrar</button></div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-tag">🔥 Suplementos Premium</div>
+    <h2>Alcanza tus <span>Metas</span> 🏆</h2>
+    <p>Suplementos de alta calidad para maximizar tu rendimiento y ganar músculo más rápido. Sin rellenos, sin compromiso.</p>
+    <div class="hero-btns">
+      <a href="index.html" class="btn-primary">Ver Productos</a>
+      <a href="contacto.html" class="btn-secondary">Contáctanos</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-item">
+      <div class="num">10+</div>
+      <div class="label">Productos</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">500+</div>
+      <div class="label">Clientes felices</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">100%</div>
+      <div class="label">Certificado</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">24h</div>
+      <div class="label">Envío rápido</div>
+    </div>
+  </div>
+
+  <!-- BENEFITS -->
+  <section class="benefits">
+    <div class="benefit-card">
+      <div class="icon">⚡</div>
+      <h3>Alta calidad</h3>
+      <p>Ingredientes premium sin rellenos innecesarios.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="icon">🚚</div>
+      <h3>Envío gratis</h3>
+      <p>En pedidos mayores a $50. Entrega en 24–48h.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="icon">💬</div>
+      <h3>Asesoría gratis</h3>
+      <p>Te ayudamos a elegir el suplemento ideal para ti.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="icon">✅</div>
+      <h3>Certificado</h3>
+      <p>Todos nuestros productos son probados y certificados.</p>
+    </div>
+  </section>
+
+  <!-- PRODUCTOS DESTACADOS -->
+  <section class="contenido" style="background:var(--light-bg);">
+    <h2>Productos Destacados</h2>
+    <p class="section-subtitle">Los más vendidos de nuestra tienda</p>
+    <div class="product-grid-wrap" id="featuredProducts"></div>
+    <div style="text-align:center;margin-top:36px;">
+      <a href="index.html" class="btn-primary">Ver Todos los Productos</a>
+    </div>
+  </section>
+
+  <footer>
+    <span class="footer-brand">FitStore 💪</span>
+    <p>© 2025 <span>FitStore</span> — Argenis Tejada</p>
+  </footer>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>FitStore 💪</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login" onclick="switchTab('login')">Entrar</button>
+        <button class="modal-tab" data-tab="register" onclick="switchTab('register')">Registrarse</button>
+      </div>
+      <div class="modal-body">
+        <!-- Login -->
+        <div class="tab-content active" id="tab-login">
+          <form id="loginForm">
+            <div class="form-group">
+              <label>Correo electrónico</label>
+              <input type="email" id="loginEmail" placeholder="tu@correo.com" required>
+            </div>
+            <div class="form-group">
+              <label>Contraseña</label>
+              <input type="password" id="loginPass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;padding:12px;">Entrar</button>
+            <div class="form-msg" id="loginMsg"></div>
+          </form>
+          <p style="text-align:center;margin-top:16px;font-size:.82rem;color:var(--gray);">
+            Admin: admin@fitstore.com / admin123
+          </p>
+        </div>
+        <!-- Register -->
+        <div class="tab-content" id="tab-register">
+          <form id="registerForm">
+            <div class="form-group">
+              <label>Nombre completo</label>
+              <input type="text" id="regName" placeholder="Tu nombre" required>
+            </div>
+            <div class="form-group">
+              <label>Correo electrónico</label>
+              <input type="email" id="regEmail" placeholder="tu@correo.com" required>
+            </div>
+            <div class="form-group">
+              <label>Contraseña</label>
+              <input type="password" id="regPass" placeholder="••••••••" required minlength="6">
+            </div>
+            <div class="form-group">
+              <label>Confirmar contraseña</label>
+              <input type="password" id="regPass2" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;padding:12px;">Crear Cuenta</button>
+            <div class="form-msg" id="registerMsg"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      updateNavAuth();
+      updateCartBadge();
+
+      // Login form
+      document.getElementById('loginForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const result = await Auth.login(
+          document.getElementById('loginEmail').value,
+          document.getElementById('loginPass').value
+        );
+        const msg = document.getElementById('loginMsg');
+        if (result.ok) {
+          msg.style.color = 'green';
+          msg.textContent = '¡Bienvenido!';
+          setTimeout(() => { closeModal(); location.reload(); }, 1000);
+        } else {
+          msg.style.color = 'red';
+          msg.textContent = result.msg || 'Credenciales incorrectas';
+        }
+      });
+
+      // Register form
+      document.getElementById('registerForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const pass  = document.getElementById('regPass').value;
+        const pass2 = document.getElementById('regPass2').value;
+        const msg   = document.getElementById('registerMsg');
+        if (pass !== pass2) { msg.style.color='red'; msg.textContent='Las contraseñas no coinciden.'; return; }
+        const result = await Auth.register(
+          document.getElementById('regName').value,
+          document.getElementById('regEmail').value,
+          pass
+        );
+        if (result.ok) {
+          msg.style.color = 'green';
+          msg.textContent = '¡Cuenta creada!';
+          setTimeout(() => { closeModal(); location.reload(); }, 1000);
+        } else {
+          msg.style.color = 'red';
+          msg.textContent = result.msg || 'Error al registrar';
+        }
+      });
+
+      // Featured products
+      try {
+        const list = await Products.getAll();
+        window.appProducts = list.map(p => ({
+          id: p.id, name: p.titulo || p.name,
+          price: parseFloat(p.precio || p.price || 0),
+          imagen: p.imagen || ''
+        }));
+        const featured = list.slice(0, 4);
+        const container = document.getElementById('featuredProducts');
+        const badges = { proteina: '🥛 Proteína', creatina: '⚡ Creatina', gainer: '💪 Gainer', preworkout: '🔥 Pre-Workout' };
+        container.innerHTML = featured.map(p => `
+          <div class="producto">
+            <span class="producto-badge">${badges[p.category] || p.category || ''}</span>
+            <img class="producto-img" src="${p.imagen || 'https://via.placeholder.com/150'}" alt="${p.titulo || p.name}" onerror="this.src='https://via.placeholder.com/150'">
+            <div class="producto-body">
+              <h3>${p.titulo || p.name}</h3>
+              <p>${p.descripcion || ''}</p>
+              <span class="precio">$${p.precio || p.price}</span>
+              <button onclick="Cart.add(${p.id}); window.location.href='index.html';">Agregar al carrito</button>
+            </div>
+          </div>
+        `).join('');
+      } catch(e) {
+        document.getElementById('featuredProducts').innerHTML = '<p style="text-align:center;color:var(--gray)">No se pudieron cargar los productos.</p>';
+      }
+    });
+  </script>
+
+</body>
+</html>

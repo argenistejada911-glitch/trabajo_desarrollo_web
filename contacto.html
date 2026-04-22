@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitStore 💪 — Contacto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="fitstore.css">
+  <style>
+    :root {
+      --primary: #ff4d00;
+      --primary-light: #ff6a2a;
+      --dark: #111214;
+      --card-bg: #1a1c20;
+      --border: #2a2d33;
+      --gray: #8a8f9a;
+      --success: #22c55e;
+      --white: #f4f5f7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--white);
+      min-height: 100vh;
+    }
+
+    /* ── PANEL OVERLAY ── */
+    .review-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      backdrop-filter: blur(4px);
+      z-index: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s;
+    }
+    .review-overlay.open { opacity: 1; pointer-events: all; }
+
+    /* ── SIDE DRAWER ── */
+    .review-drawer {
+      position: fixed;
+      top: 0; right: 0;
+      width: min(520px, 100vw);
+      height: 100vh;
+      background: #16181d;
+      border-left: 1px solid var(--border);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .4s cubic-bezier(.22,1,.36,1);
+      overflow: hidden;
+    }
+    .review-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 28px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .drawer-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .drawer-header h2 span.badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: .72rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    .btn-close-drawer {
+      background: var(--border);
+      border: none;
+      color: var(--gray);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s;
+    }
+    .btn-close-drawer:hover { background: var(--primary); color: #fff; }
+
+    .drawer-tabs {
+      display: flex;
+      padding: 0 28px;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .drawer-tab {
+      background: none; border: none;
+      padding: 14px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--gray);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color .2s, border-color .2s;
+    }
+    .drawer-tab.active { color: var(--primary); border-color: var(--primary); }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 28px 28px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    /* ── MESSAGE CARDS ── */
+    .msg-empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray);
+    }
+    .msg-empty .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .msg-empty p { font-size: .9rem; line-height: 1.6; }
+
+    .msg-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      animation: slideUp .35s cubic-bezier(.22,1,.36,1);
+      transition: border-color .2s;
+    }
+    .msg-card:hover { border-color: #3a3d45; }
+    .msg-card.unread { border-left: 3px solid var(--primary); }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .msg-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #ff9a00);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: .95rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .msg-meta { flex: 1; }
+    .msg-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      margin-bottom: 2px;
+    }
+    .msg-email { font-size: .78rem; color: var(--gray); }
+    .msg-time {
+      font-size: .72rem;
+      color: var(--gray);
+      white-space: nowrap;
+    }
+
+    .msg-service-tag {
+      display: inline-block;
+      background: rgba(255,77,0,.12);
+      color: var(--primary-light);
+      font-size: .72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      letter-spacing: .3px;
+    }
+
+    .msg-appt {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .appt-chip {
+      background: #1f2229;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: .78rem;
+      color: var(--white);
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    .msg-body-text {
+      font-size: .83rem;
+      color: #bbbfc9;
+      line-height: 1.55;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .msg-card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+    .btn-action {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--gray);
+      font-size: .75rem;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-action:hover { background: var(--border); color: var(--white); }
+    .btn-action.danger:hover { background: #3d1515; color: #f87171; border-color: #f87171; }
+
+    /* ── NOTIFICATION DOT ── */
+    .review-btn-wrap {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      z-index: 800;
+    }
+    .btn-review-float {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 22px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 32px rgba(255,77,0,.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-review-float:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(255,77,0,.55);
+    }
+    .float-badge {
+      background: #fff;
+      color: var(--primary);
+      font-size: .72rem;
+      font-weight: 800;
+      min-width: 20px; height: 20px;
+      border-radius: 99px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 5px;
+      animation: pop .3s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes pop {
+      0%   { transform: scale(0); }
+      70%  { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* ── SUCCESS BANNER ── */
+    .success-banner {
+      background: linear-gradient(135deg, #0d2e1a, #163824);
+      border: 1px solid #1e5c32;
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: none;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      animation: slideUp .4s ease;
+    }
+    .success-banner.show { display: flex; }
+    .success-icon { font-size: 2rem; }
+    .success-banner p { font-size: .9rem; color: #86efac; line-height: 1.5; }
+    .success-banner strong { color: #4ade80; font-weight: 700; }
+
+    /* ── CONTACT FORM AREA ── */
+    .contact-wrap {
+      max-width: 640px;
+      margin: 40px auto 100px;
+      padding: 0 20px;
+    }
+    .contact-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .contact-card-header {
+      background: linear-gradient(135deg, #1e1f26, #232530);
+      padding: 28px 32px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .contact-card-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .contact-card-header p { color: var(--gray); font-size: .9rem; }
+    .contact-body { padding: 28px 32px 32px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 600;
+      color: #cdd0d8;
+      margin-bottom: 7px;
+      letter-spacing: .3px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: #1f2229;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255,77,0,.12);
+    }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-group select option { background: #1f2229; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+      letter-spacing: .3px;
+    }
+    .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .contact-info-strip {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .info-chip {
+      text-align: center;
+      min-width: 100px;
+    }
+    .info-chip .ic-icon { font-size: 1.5rem; margin-bottom: 4px; }
+    .info-chip .ic-label { font-size: .78rem; font-weight: 700; }
+    .info-chip .ic-val { font-size: .75rem; color: var(--gray); }
+
+    header {
+      background: #13151a;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      text-align: center;
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+    header p { font-size: .85rem; color: var(--gray); margin-top: 2px; }
+
+    nav {
+      background: #13151a;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: var(--gray);
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: .88rem;
+      font-weight: 500;
+      transition: color .2s, background .2s;
+    }
+    nav a:hover, nav a.active { color: var(--white); background: var(--border); }
+    nav a.active { color: var(--primary); }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      font-size: .82rem;
+      color: var(--gray);
+    }
+    footer .footer-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--white);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 100px; right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #232530;
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: .85rem;
+      animation: slideUp .3s ease;
+      box-shadow: 0 4px 20px rgba(0,0,0,.4);
+    }
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error { border-left: 3px solid #ef4444; }
+
+    @media (max-width: 480px) {
+      .contact-body { padding: 20px; }
+      .contact-card-header { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>FitStore 💪</h1>
+    <p>Los mejores suplementos de proteína</p>
+  </header>
+
+  <nav>
+    <a href="inicio.html">Inicio</a>
+    <a href="index.html">Productos</a>
+    <a href="contacto.html" class="active">Contacto</a>
+    <a href="index.html" class="nav-cart" title="Carrito">
+      🛒 <span class="cart-badge" id="cartBadge">0</span>
+    </a>
+    <div class="nav-auth" id="navAuth"></div>
+  </nav>
+
+  <div class="contact-wrap">
+    <div class="contact-card">
+      <div class="contact-card-header">
+        <h2>💬 Agenda tu Cita</h2>
+        <p>Rellena el formulario y te contactaremos pronto</p>
+      </div>
+      <div class="contact-body">
+
+        <!-- Success banner (shown after submit) -->
+        <div class="success-banner" id="successBanner">
+          <div class="success-icon">✅</div>
+          <div>
+            <p><strong>¡Mensaje enviado exitosamente!</strong><br>
+            Tu solicitud fue registrada. Haz clic en el botón naranja para revisar todos tus mensajes.</p>
+          </div>
+        </div>
+
+        <form id="contactForm">
+          <div class="form-group">
+            <label>Nombre completo</label>
+            <input type="text" id="cf-name" placeholder="Tu nombre completo" required>
+          </div>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <div class="form-group" style="flex:1;min-width:180px;">
+              <label>Correo electrónico</label>
+              <input type="email" id="cf-email" placeholder="tu@correo.com" required>
+            </div>
+            <div class="form-group" style="flex:1;min-width:160px;">
+              <label>Teléfono</label>
+              <input type="tel" id="cf-phone" placeholder="+1 (809) 000-0000">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <div class="form-group" style="flex:1;min-width:160px;">
+              <label>Fecha</label>
+              <input type="date" id="cf-date" required>
+            </div>
+            <div class="form-group" style="flex:1;min-width:140px;">
+              <label>Hora</label>
+              <input type="time" id="cf-time" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Servicio de interés</label>
+            <select id="cf-service">
+              <option value="">Selecciona un servicio</option>
+              <option>Asesoría nutricional</option>
+              <option>Plan de suplementación</option>
+              <option>Consulta personalizada</option>
+              <option>Pedido al por mayor</option>
+              <option>Otro</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Mensaje</label>
+            <textarea id="cf-msg" rows="4" placeholder="Cuéntanos más sobre lo que necesitas..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;padding:14px;font-size:1rem;">
+            Enviar Mensaje 🚀
+          </button>
+        </form>
+
+        <div class="contact-info-strip">
+          <div class="info-chip"><div class="ic-icon">📍</div><div class="ic-label">Dirección</div><div class="ic-val">Santiago, DO</div></div>
+          <div class="info-chip"><div class="ic-icon">📞</div><div class="ic-label">Teléfono</div><div class="ic-val">+1 (809) 000-0000</div></div>
+          <div class="info-chip"><div class="ic-icon">✉️</div><div class="ic-label">Email</div><div class="ic-val">info@fitstore.com</div></div>
+          <div class="info-chip"><div class="ic-icon">⏰</div><div class="ic-label">Horario</div><div class="ic-val">Lun–Sáb 8am–6pm</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Float button to open review drawer -->
+  <div class="review-btn-wrap" id="reviewBtnWrap" style="display:none;">
+    <button class="btn-review-float" onclick="openDrawer()">
+      📋 Revisar Mensajes
+      <span class="float-badge" id="floatBadge">0</span>
+    </button>
+  </div>
+
+  <!-- Overlay -->
+  <div class="review-overlay" id="reviewOverlay" onclick="closeDrawer()"></div>
+
+  <!-- Side Drawer -->
+  <div class="review-drawer" id="reviewDrawer">
+    <div class="drawer-header">
+      <h2>📋 Mensajes Enviados <span class="badge" id="drawerBadge">0</span></h2>
+      <button class="btn-close-drawer" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" onclick="filterMessages('all', this)">Todos</button>
+      <button class="drawer-tab" onclick="filterMessages('cita', this)">Citas</button>
+      <button class="drawer-tab" onclick="filterMessages('servicio', this)">Servicios</button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <!-- Messages rendered here -->
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-brand">FitStore 💪</span>
+    <p>© 2025 <span>FitStore</span> — Argenis Tejada</p>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+  <script>
+    // ── Storage ──────────────────────────────────────────────
+    const Contacts = {
+      get() { return JSON.parse(localStorage.getItem('fitstore_contacts') || '[]'); },
+      add(contact) {
+        const all = this.get();
+        const entry = { ...contact, id: Date.now(), createdAt: new Date().toISOString(), read: false };
+        all.unshift(entry); // newest first
+        localStorage.setItem('fitstore_contacts', JSON.stringify(all));
+        return entry;
+      },
+      markRead(id) {
+        const all = this.get().map(c => c.id === id ? { ...c, read: true } : c);
+        localStorage.setItem('fitstore_contacts', JSON.stringify(all));
+      },
+      delete(id) {
+        const all = this.get().filter(c => c.id !== id);
+        localStorage.setItem('fitstore_contacts', JSON.stringify(all));
+      },
+      unreadCount() { return this.get().filter(c => !c.read).length; }
+    };
+
+    // ── Toast ────────────────────────────────────────────────
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    // ── Format helpers ───────────────────────────────────────
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleDateString('es-DO', { day:'2-digit', month:'short', year:'numeric' });
+    }
+    function fmtTime(t) { return t || '—'; }
+    function initials(name) {
+      return name.split(' ').slice(0,2).map(w => w[0] || '').join('').toUpperCase();
+    }
+    function relTime(iso) {
+      const diff = Date.now() - new Date(iso).getTime();
+      if (diff < 60000) return 'Ahora mismo';
+      if (diff < 3600000) return `Hace ${Math.floor(diff/60000)} min`;
+      if (diff < 86400000) return `Hace ${Math.floor(diff/3600000)} h`;
+      return fmtDate(iso);
+    }
+
+    // ── Render messages ──────────────────────────────────────
+    let currentFilter = 'all';
+
+    function renderDrawer() {
+      const all = Contacts.get();
+      let msgs = all;
+
+      if (currentFilter === 'cita') msgs = all.filter(c => c.date);
+      if (currentFilter === 'servicio') msgs = all.filter(c => c.service);
+
+      const body = document.getElementById('drawerBody');
+      const total = all.length;
+
+      document.getElementById('drawerBadge').textContent = total;
+      document.getElementById('floatBadge').textContent = total;
+
+      if (!msgs.length) {
+        body.innerHTML = `
+          <div class="msg-empty">
+            <div class="empty-icon">📭</div>
+            <p>No hay mensajes aún.<br>Envía el formulario para verlos aquí.</p>
+          </div>`;
+        return;
+      }
+
+      body.innerHTML = msgs.map(c => `
+        <div class="msg-card ${!c.read ? 'unread' : ''}" id="card-${c.id}">
+          <div class="msg-card-top">
+            <div class="msg-avatar">${initials(c.name)}</div>
+            <div class="msg-meta">
+              <div class="msg-name">${c.name}</div>
+              <div class="msg-email">${c.email}</div>
+            </div>
+            <div class="msg-time">${relTime(c.createdAt)}</div>
+          </div>
+
+          ${c.service ? `<span class="msg-service-tag">🏷 ${c.service}</span>` : ''}
+
+          <div class="msg-appt">
+            ${c.date ? `<div class="appt-chip">📅 ${fmtDate(c.date + 'T00:00:00')}</div>` : ''}
+            ${c.time ? `<div class="appt-chip">🕐 ${fmtTime(c.time)}</div>` : ''}
+            ${c.phone ? `<div class="appt-chip">📞 ${c.phone}</div>` : ''}
+          </div>
+
+          ${c.msg ? `<div class="msg-body-text">${c.msg}</div>` : ''}
+
+          <div class="msg-card-actions">
+            ${!c.read ? `<button class="btn-action" onclick="markRead(${c.id})">✓ Marcar leído</button>` : '<span style="font-size:.75rem;color:var(--gray)">✓ Leído</span>'}
+            <button class="btn-action danger" onclick="deleteMsg(${c.id})">🗑 Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterMessages(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll('.drawer-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderDrawer();
+    }
+
+    function markRead(id) {
+      Contacts.markRead(id);
+      renderDrawer();
+    }
+
+    function deleteMsg(id) {
+      Contacts.delete(id);
+      renderDrawer();
+      const all = Contacts.get();
+      if (!all.length) {
+        document.getElementById('reviewBtnWrap').style.display = 'none';
+        closeDrawer();
+      }
+      toast('Mensaje eliminado', 'error');
+    }
+
+    // ── Drawer open/close ────────────────────────────────────
+    function openDrawer() {
+      renderDrawer();
+      document.getElementById('reviewOverlay').classList.add('open');
+      document.getElementById('reviewDrawer').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeDrawer() {
+      document.getElementById('reviewOverlay').classList.remove('open');
+      document.getElementById('reviewDrawer').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ── Form submit ──────────────────────────────────────────
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('cf-name').value.trim();
+      const email = document.getElementById('cf-email').value.trim();
+      const phone = document.getElementById('cf-phone').value.trim();
+      const date = document.getElementById('cf-date').value;
+      const time = document.getElementById('cf-time').value;
+      const service = document.getElementById('cf-service').value;
+      const msg = document.getElementById('cf-msg').value.trim();
+
+      if (!name || !email || !date || !time) {
+        toast('⚠️ Por favor completa los campos requeridos', 'error');
+        return;
+      }
+
+      Contacts.add({ name, email, phone, date, time, service, msg });
+
+      // Show success banner
+      const banner = document.getElementById('successBanner');
+      banner.classList.add('show');
+
+      // Show float button
+      document.getElementById('reviewBtnWrap').style.display = 'block';
+      document.getElementById('floatBadge').textContent = Contacts.get().length;
+
+      this.reset();
+      toast('✅ Mensaje enviado correctamente', 'success');
+
+      // Auto-open drawer after a short delay
+      setTimeout(() => openDrawer(), 900);
+
+      // Hide banner after 8s
+      setTimeout(() => banner.classList.remove('show'), 8000);
+    });
+
+    // ── Init: show float btn if there are existing messages ──
+    window.addEventListener('DOMContentLoaded', () => {
+      const count = Contacts.get().length;
+      if (count > 0) {
+        document.getElementById('reviewBtnWrap').style.display = 'block';
+        document.getElementById('floatBadge').textContent = count;
+      }
+    });
+  </script>
+</body>
+</html>

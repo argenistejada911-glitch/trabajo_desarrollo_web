@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../../../xampp/htdocs/formulario"
+		}
+	],
+	"settings": {
+		"livePreview.serverRoot": "workspace\\mi primer pagina\\index.html"
+	}
+}
